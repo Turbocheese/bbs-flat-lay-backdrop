@@ -127,7 +127,7 @@ main{padding:26px 0;min-height:60vh;position:relative}
 <body>
 <header class="top">
  <div class="titles">
-  <p class="brand">BENJAMIN BARKER STUDIOS <span class="ver" title="Updated 9 Dec 2026">· VERSION 1.5</span></p>
+  <p class="brand">BENJAMIN BARKER STUDIOS <span class="ver" title="Updated 9 Dec 2026">· VERSION 1.6</span></p>
   <h1>Photo Backdrop</h1>
  </div>
  <p class="lede">Puts any photo on a new backdrop. The subject stays as shot, and photos never leave this device.</p>
@@ -262,7 +262,8 @@ function bgStats(src,w,h){
  let best=null;
  for(const [k] of top){const r=[],g=[],bb=[];for(let i=0;i<n;i++)if((R[i]>>4)*256+(G[i]>>4)*16+(B[i]>>4)===k){r.push(R[i]);g.push(G[i]);bb.push(B[i]);}
   const c=[med(r),med(g),med(bb)];let f=0;for(let i=0;i<n;i++)if(Math.abs(R[i]-c[0])<=24&&Math.abs(G[i]-c[1])<=24&&Math.abs(B[i]-c[2])<=24)f++;
-  if(!best||f>best.f)best={c,f};}
+  const lum=(c[0]+c[1]+c[2])/3,cr=Math.max(...c)-Math.min(...c),cand=lum>=120&&cr<=12;
+  if(!best||(cand&&!best.cand)||(cand===best.cand&&f>best.f))best={c,f,cand};}
  const r=[],g=[],bb=[],side=[0,0,0,0],sideN=[0,0,0,0];
  for(let i=0;i<n;i++){sideN[SD[i]]++;const c=best.c;if(Math.abs(R[i]-c[0])<=24&&Math.abs(G[i]-c[1])<=24&&Math.abs(B[i]-c[2])<=24){r.push(R[i]);g.push(G[i]);bb.push(B[i]);side[SD[i]]++;}}
  const col=r.length?[med(r),med(g),med(bb)]:[med(R.slice()),med(G.slice()),med(B.slice())],br=(col[0]+col[1]+col[2])/3||1;
