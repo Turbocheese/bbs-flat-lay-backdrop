@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flat Lay Backdrop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: quiet studio tool, BBS house style — calm, exact, no decoration.
+IDEA: a retoucher's light table: photos laid out in a row, before and after.
+PICTURE: the photos themselves, large, with a press-and-hold compare.
+COLOUR: BBS beige ground, espresso ink, one espresso accent for actions.
+LAYOUT: controls in one bar on top, cards in a responsive grid below.
+*/
+:root{color-scheme:light dark;
+ --bg:light-dark(#EFEBE3,#1b1815);--card:light-dark(#F8F5EF,#25211d);--ink:light-dark(#1C1915,#EDE7DD);
+ --mute:light-dark(#6f685c,#a79f92);--line:light-dark(#d8d0c2,#3a342d);--acc:light-dark(#5C4636,#c9a98a);--accInk:light-dark(#fff,#1b1815)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Jost,Helvetica,Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:28px max(4vw,16px) 64px}
+h1{font-weight:400;font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 6px;letter-spacing:.5px}
+.sub{color:var(--mute);margin:0 0 22px;max-width:62ch}
+.bar{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:end;padding:16px;border:1px solid var(--line);background:var(--card);margin-bottom:18px}
+.bar label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute)}
+.row{display:flex;gap:8px;align-items:center}
+input[type=color]{width:44px;height:44px;border:1px solid var(--line);background:none;padding:2px;cursor:pointer}
+input[type=text],select{height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px Jost,sans-serif;padding:0 10px}
+input[type=text]{width:110px;text-transform:uppercase}
+.sw{width:30px;height:30px;border:1px solid var(--line);cursor:pointer;padding:0}
+.chk{flex-direction:row!important;align-items:center;gap:8px!important;color:var(--ink)!important;font-size:15px!important;min-height:44px}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+button{font:500 13px Jost,sans-serif;letter-spacing:2px;text-transform:uppercase;min-height:44px;padding:0 18px;border:1px solid var(--acc);background:var(--acc);color:var(--accInk);cursor:pointer}
+button.ghost{background:transparent;color:var(--acc)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,.drop:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.spacer{flex:1}
+.drop{border:1px dashed var(--mute);padding:34px 16px;text-align:center;color:var(--mute);cursor:pointer;margin-bottom:22px}
+.drop.on{border-color:var(--acc);color:var(--ink);background:var(--card)}
+.drop b{color:var(--ink);font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column}
+.pic{position:relative;aspect-ratio:3/4;background:var(--bg);overflow:hidden;cursor:pointer;touch-action:none;user-select:none}
+.pic canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.pic .b{opacity:0}.pic.hold .b{opacity:1}
+.tag{position:absolute;left:8px;top:8px;font-size:11px;letter-spacing:1.5px;background:var(--card);color:var(--ink);padding:3px 7px;text-transform:uppercase}
+.meta{padding:12px;display:flex;flex-direction:column;gap:10px}
+.name{font-size:14px;overflow-wrap:anywhere}
+.st{font-size:13px;color:var(--mute)}
+.meta input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+.meta .row button{flex:1;padding:0 8px;letter-spacing:1px}
+.note{font-size:13px;color:var(--mute);margin-top:22px;max-width:70ch}
+.empty{color:var(--mute);font-size:14px;padding:8px 0}
+@media(max-width:600px){.bar{flex-direction:column;align-items:stretch}.spacer{display:none}}
+@media(prefers-reduced-motion:no-preference){.pic .b{transition:opacity .12s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>Flat lay backdrop</h1>
+ <p class="sub">Drop in studio flat lays. The grey or white background becomes your beige, plain or textured; the garment's pixels are left exactly as they are. Everything runs in this browser, nothing is uploaded.</p>
+
+ <div class="bar">
+  <label>Backdrop colour
+   <span class="row">
+    <input type="color" id="col" value="#eae6dd" aria-label="Backdrop colour">
+    <input type="text" id="hex" value="#EAE6DD" maxlength="7" aria-label="Hex code">
+    <button class="sw" data-c="#EAE6DD" style="background:#EAE6DD" aria-label="Brand beige #EAE6DD" title="Brand beige"></button>
+    <button class="sw" data-c="#E6DCCA" style="background:#E6DCCA" aria-label="Warm beige #E6DCCA" title="Warm beige"></button>
+    <button class="sw" data-c="#EFEBE3" style="background:#EFEBE3" aria-label="Email beige #EFEBE3" title="Email beige"></button>
+   </span>
+  </label>
+  <label>Texture
+   <select id="tex"><option value="none">None (plain)</option><option value="paper">Paper</option><option value="linen">Linen</option><option value="canvas">Canvas</option><option value="plaster">Plaster</option></select>
+  </label>
+  <label>Strength
+   <select id="str"><option value="0.6">Subtle</option><option value="1" selected>Medium</option><option value="1.7">Strong</option></select>
+  </label>
+  <label class="chk"><input type="checkbox" id="shade" checked> Keep studio light and shadows</label>
+  <label>Save as
+   <select id="fmt"><option value="jpg">JPG, 95% (smaller)</option><option value="png">PNG (lossless)</option></select>
+  </label>
+  <span class="spacer"></span>
+  <button class="ghost" id="clear" disabled>Clear</button>
+  <button id="zip" disabled>Download all</button>
+ </div>
+
+ <div class="drop" id="drop" tabindex="0" role="button" aria-label="Add photos">
+  <b>Drop photos here</b> or click to choose · JPG or PNG
+  <input type="file" id="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+ </div>
+
+ <div class="grid" id="grid"></div>
+ <p class="empty" id="empty">No photos yet.</p>
+
+ <p class="note">Press and hold a photo to see the original. If some background is left grey, or the edge eats into the garment, move that photo's slider and it redoes just that one. Works on plain studio backgrounds with one garment; not for model shots.</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const items = [];
+let dl = null, dlTried = false;
+const inClaude = /(^|\.)claude(usercontent)?\.(ai|com)$|claudemcpcontent|claude\.site/.test(location.hostname) || window.parent !== window;
+const plainDl = { save: async ({filename, data}) => { const url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data]));
+  const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000); return { status: 'saved' }; } };
+async function getDl(){
+  if(dl) return dl;
+  if(!inClaude && !(window.claude && window.claude.use)){ dl = plainDl; return dl; }
+  for(let i=0;i<40 && !(window.claude && window.claude.use);i++) await new Promise(r=>setTimeout(r,250));
+  if(window.claude && window.claude.use){ try { dl = await window.claude.use("downloads"); } catch(e){ dl = null; } }
+  dlTried = true; refresh(); return dl;
+}
+getDl();
+
+const state = { col: [234,230,221], shade: true, tex: 'none', str: 1 };
+function setCol(h){
+  h = h.trim(); if(!/^#?[0-9a-f]{6}$/i.test(h)) return;
+  if(h[0] !== '#') h = '#' + h;
+  $('#col').value = h.toLowerCase(); $('#hex').value = h.toUpperCase();
+  state.col = [1,3,5].map(i => parseInt(h.slice(i,i+2),16));
+  reprocessAll();
+}
+$('#col').addEventListener('input', e => setCol(e.target.value));
+$('#hex').addEventListener('change', e => setCol(e.target.value));
+document.querySelectorAll('.sw').forEach(b => b.addEventListener('click', () => setCol(b.dataset.c)));
+$('#shade').addEventListener('change', e => { state.shade = e.target.checked; reprocessAll(); });
+$('#tex').addEventListener('change', e => { state.tex = e.target.value; reprocessAll(); });
+$('#str').addEventListener('change', e => { state.str = +e.target.value; reprocessAll(); });
+
+const drop = $('#drop'), file = $('#file');
+drop.addEventListener('click', () => file.click());
+drop.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); file.click(); } });
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('on'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('on'));
+drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('on'); add([...e.dataTransfer.files]); });
+file.addEventListener('change', () => { add([...file.files]); file.value = ''; });
+
+$('#clear').addEventListener('click', () => { items.length = 0; $('#grid').innerHTML = ''; refresh(); });
+
+const tick = () => new Promise(r => setTimeout(r, 0));
+
+/* ---------- image maths ---------- */
+function boxSum(src, w, h, r){ // separable running box sum, edges clamped by window
+  const tmp = new Float32Array(w*h), out = new Float32Array(w*h);
+  for(let y=0;y<h;y++){ const o=y*w; let s=0;
+    for(let x=-r;x<=r;x++) if(x>=0&&x<w) s+=src[o+x];
+    for(let x=0;x<w;x++){ tmp[o+x]=s; const a=x-r, b=x+r+1; if(a>=0) s-=src[o+a]; if(b<w) s+=src[o+b]; } }
+  for(let x=0;x<w;x++){ let s=0;
+    for(let y=-r;y<=r;y++) if(y>=0&&y<h) s+=tmp[y*w+x];
+    for(let y=0;y<h;y++){ out[y*w+x]=s; const a=y-r, b=y+r+1; if(a>=0) s-=tmp[a*w+x]; if(b<h) s+=tmp[b*w+x]; } }
+  return out;
+}
+function dilate(m, w, h, r){ const f=new Float32Array(m.length); for(let i=0;i<m.length;i++) f[i]=m[i]; const s=boxSum(f,w,h,r); const o=new Uint8Array(m.length); for(let i=0;i<m.length;i++) o[i]=s[i]>0.5?1:0; return o; }
+function erode(m, w, h, r){ const inv=new Uint8Array(m.length); for(let i=0;i<m.length;i++) inv[i]=1-m[i]; const d=dilate(inv,w,h,r); for(let i=0;i<m.length;i++) d[i]=1-d[i]; return d; }
+
+function borderFill(cand, w, h){
+  const bg = new Uint8Array(w*h), q = new Int32Array(w*h); let qh=0, qt=0;
+  const push = i => { if(cand[i] && !bg[i]){ bg[i]=1; q[qt++]=i; } };
+  for(let x=0;x<w;x++){ push(x); push((h-1)*w+x); }
+  for(let y=0;y<h;y++){ push(y*w); push(y*w+w-1); }
+  while(qh<qt){ const i=q[qh++], x=i%w;
+    if(x>0) push(i-1); if(x<w-1) push(i+1); if(i>=w) push(i-w); if(i<w*h-w) push(i+w); }
+  return bg;
+}
+function fillSmallHoles(bg, w, h, maxSize){
+  const seen = new Uint8Array(w*h), q = new Int32Array(w*h);
+  for(let s=0;s<w*h;s++){
+    if(bg[s]||seen[s]) continue;
+    let qh=0, qt=0; q[qt++]=s; seen[s]=1;
+    while(qh<qt){ const i=q[qh++], x=i%w;
+      const n=[x>0?i-1:-1, x<w-1?i+1:-1, i>=w?i-w:-1, i<w*h-w?i+w:-1];
+      for(const j of n) if(j>=0 && !bg[j] && !seen[j]){ seen[j]=1; q[qt++]=j; } }
+    if(qt<maxSize) for(let k=0;k<qt;k++) bg[q[k]]=1;
+  }
+}
+
+/* ---------- textures ---------- */
+function rng(seed){ return () => { seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function noise(n, r){ const a=new Float32Array(n); for(let i=0;i<n;i++) a[i]=r()+r()+r()-1.5; return a; }
+function norm(a){ let s=0,s2=0; const step=Math.max(1,Math.floor(a.length/200000)); let c=0;
+  for(let i=0;i<a.length;i+=step){ s+=a[i]; s2+=a[i]*a[i]; c++; } const m=s/c, sd=Math.sqrt(Math.max(s2/c-m*m,1e-9));
+  for(let i=0;i<a.length;i++) a[i]=(a[i]-m)/sd; return a; }
+function boxH(src,w,h,r){ const o=new Float32Array(w*h); for(let y=0;y<h;y++){ const b=y*w; let s=0; for(let x=-r;x<=r;x++) if(x>=0&&x<w) s+=src[b+x];
+  for(let x=0;x<w;x++){ o[b+x]=s; const a=x-r,c=x+r+1; if(a>=0) s-=src[b+a]; if(c<w) s+=src[b+c]; } } return o; }
+function boxV(src,w,h,r){ const o=new Float32Array(w*h); for(let x=0;x<w;x++){ let s=0; for(let y=-r;y<=r;y++) if(y>=0&&y<h) s+=src[y*w+x];
+  for(let y=0;y<h;y++){ o[y*w+x]=s; const a=y-r,c=y+r+1; if(a>=0) s-=src[a*w+x]; if(c<h) s+=src[c*w+x]; } } return o; }
+function lowFreq(w,h,cell,r){ const gw=Math.ceil(w/cell)+2, gh=Math.ceil(h/cell)+2, g=noise(gw*gh,r), o=new Float32Array(w*h);
+  for(let y=0;y<h;y++){ const fy=y/cell, y0=Math.floor(fy), ty=fy-y0, sy=ty*ty*(3-2*ty);
+    for(let x=0;x<w;x++){ const fx=x/cell, x0=Math.floor(fx), tx=fx-x0, sx=tx*tx*(3-2*tx);
+      const a=g[y0*gw+x0], b=g[y0*gw+x0+1], c=g[(y0+1)*gw+x0], d=g[(y0+1)*gw+x0+1];
+      o[y*w+x]=(a*(1-sx)+b*sx)*(1-sy)+(c*(1-sx)+d*sx)*sy; } } return o; }
+const texCache = {};
+function texture(w,h,type,str){
+  const key=[w,h,type,str].join('|'); if(texCache[key]) return texCache[key];
+  const n=w*h, r=rng(20261209), T=new Float32Array(n);
+  const grain=norm(boxSum(noise(n,r),w,h,1)), mott=norm(lowFreq(w,h,Math.max(40,Math.round(Math.max(w,h)/40)),r));
+  const add=(a,k)=>{ for(let i=0;i<n;i++) T[i]+=a[i]*k; };
+  if(type==='paper'){ add(grain,2.4); add(mott,0.9); add(norm(boxH(noise(n,r),w,h,7)),1.3); }
+  else if(type==='linen'){ const sc=Math.max(4,Math.round(Math.max(w,h)/500)); add(norm(boxH(noise(n,r),w,h,sc*3)),2.2); add(norm(boxV(noise(n,r),w,h,sc*3)),2.2); add(grain,1.2); add(mott,0.8); }
+  else if(type==='canvas'){ const p=Math.max(5,Math.round(Math.max(w,h)/420)); const wv=new Float32Array(n);
+    for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const ux=Math.sin(x*2*Math.PI/p), uy=Math.sin(y*2*Math.PI/p); wv[y*w+x]=((Math.floor(x/p)+Math.floor(y/p))&1?ux:uy); }
+    add(norm(wv),1.6); add(grain,1.6); add(norm(boxH(noise(n,r),w,h,p*2)),0.9); add(mott,0.9); }
+  else if(type==='plaster'){ add(norm(lowFreq(w,h,Math.max(12,Math.round(Math.max(w,h)/160)),r)),2.0); add(mott,2.0); add(grain,1.4); }
+  for(let i=0;i<n;i++) T[i]*=str;
+  for(const k in texCache) delete texCache[k];
+  return (texCache[key]=T);
+}
+
+/* sensitivity 1..10: higher = more counted as background */
+async function processImg(it){
+  const {w, h, src} = it, n = w*h, sens = it.sens;
+  const L = new Float32Array(n), C = new Float32Array(n), L2 = new Float32Array(n);
+  for(let i=0,p=0;i<n;i++,p+=4){
+    const r=src[p], g=src[p+1], b=src[p+2];
+    const l=(0.299*r+0.587*g+0.114*b)/2.55; L[i]=l; L2[i]=l*l;
+    C[i]=Math.max(r,g,b)-Math.min(r,g,b);
+  }
+  await tick();
+  const rr=2;
+  const sL=boxSum(L,w,h,rr), sL2=boxSum(L2,w,h,rr), cnt=boxSum(new Float32Array(n).fill(1),w,h,rr);
+  const sdMax = 1.5 + sens*0.35, chMax = 8 + sens*1.6, lMin = 62 - sens*1.5;
+  const cand = new Uint8Array(n);
+  for(let i=0;i<n;i++){ const m=sL[i]/cnt[i], v=Math.max(sL2[i]/cnt[i]-m*m,0);
+    cand[i] = (m>lMin && Math.sqrt(v)<sdMax && C[i]<chMax) ? 1 : 0; }
+  await tick();
+  let bg = borderFill(cand, w, h);
+  bg = dilate(erode(bg,w,h,2),w,h,2);
+  fillSmallHoles(bg, w, h, Math.max(300, n/20000));
+  await tick();
+  const gar = new Uint8Array(n); for(let i=0;i<n;i++) gar[i]=1-bg[i];
+  const dg = dilate(gar,w,h,3), db = dilate(bg,w,h,3);
+  const band = new Uint8Array(n), core = new Uint8Array(n), pure = new Uint8Array(n);
+  for(let i=0;i<n;i++){ band[i]=dg[i]&db[i]; core[i]=gar[i]&&!band[i]?1:0; pure[i]=bg[i]&&!band[i]?1:0; }
+  await tick();
+  // local background / garment colour estimates around the edge band
+  const R=9, ch=[0,1,2].map(c=>{ const a=new Float32Array(n), b=new Float32Array(n);
+    for(let i=0;i<n;i++){ const v=src[i*4+c]; a[i]=pure[i]?v:0; b[i]=core[i]?v:0; } return [boxSum(a,w,h,R), boxSum(b,w,h,R)]; });
+  const fP=new Float32Array(n), fC=new Float32Array(n); for(let i=0;i<n;i++){ fP[i]=pure[i]; fC[i]=core[i]; }
+  const cP=boxSum(fP,w,h,R), cC=boxSum(fC,w,h,R);
+  await tick();
+  // reference brightness of the open backdrop (outer frame)
+  const vals=[]; const fx=Math.round(w*0.06), fy=Math.round(h*0.06);
+  for(let y=0;y<h;y+=3) for(let x=0;x<w;x+=3){ if((x<fx||x>w-fx||y<fy||y>h-fy) && pure[y*w+x]){ const p=(y*w+x)*4; vals.push((src[p]+src[p+1]+src[p+2])/3); } }
+  vals.sort((a,b)=>a-b); const ref = vals.length ? vals[Math.floor(vals.length*0.6)] : 230;
+  const [BR,BG,BB] = state.col, shade = state.shade;
+  await tick();
+  const T = state.tex==='none' ? null : texture(w,h,state.tex,state.str);
+  const out = new Uint8ClampedArray(src.length);
+  let bgCount=0;
+  for(let i=0,p=0;i<n;i++,p+=4){
+    out[p+3]=255;
+    if(core[i]){ out[p]=src[p]; out[p+1]=src[p+1]; out[p+2]=src[p+2]; continue; }
+    if(pure[i]){ bgCount++; const s = shade ? (src[p]+src[p+1]+src[p+2])/3/ref : 1;
+      const t = T ? T[i] : 0;
+      out[p]=BR*s+t; out[p+1]=BG*s+t*0.97; out[p+2]=BB*s+t*0.9; continue; }
+    // edge band: unmix the original backdrop, mix in the new one
+    const cp=Math.max(cP[i],1e-3), cc=cC[i];
+    const b0=ch[0][0][i]/cp, b1=ch[1][0][i]/cp, b2=ch[2][0][i]/cp;
+    let g0,g1,g2; if(cc>0.5){ g0=ch[0][1][i]/cc; g1=ch[1][1][i]/cc; g2=ch[2][1][i]/cc; } else { g0=src[p]; g1=src[p+1]; g2=src[p+2]; }
+    const d0=g0-b0, d1=g1-b1, d2=g2-b2, den=d0*d0+d1*d1+d2*d2+1e-6;
+    let a=((src[p]-b0)*d0+(src[p+1]-b1)*d1+(src[p+2]-b2)*d2)/den; a=a<0?0:a>1?1:a;
+    if(bg[i]) a=Math.min(a,0.95);
+    const s = shade ? (b0+b1+b2)/3/ref : 1;
+    const t = T ? T[i] : 0;
+    out[p]=src[p]+(1-a)*(BR*s+t-b0); out[p+1]=src[p+1]+(1-a)*(BG*s+t*0.97-b1); out[p+2]=src[p+2]+(1-a)*(BB*s+t*0.9-b2);
+  }
+  it.out = out; it.bgShare = bgCount/n;
+}
+
+/* ---------- cards ---------- */
+function thumb(canvas, data, w, h){
+  const sc = Math.min(1, 1200/Math.max(w,h)); canvas.width=Math.round(w*sc); canvas.height=Math.round(h*sc);
+  const full = document.createElement('canvas'); full.width=w; full.height=h;
+  full.getContext('2d').putImageData(new ImageData(data,w,h),0,0);
+  const cx=canvas.getContext('2d'); cx.imageSmoothingEnabled=true; cx.imageSmoothingQuality='high'; cx.drawImage(full,0,0,canvas.width,canvas.height);
+}
+function card(it){
+  const el = document.createElement('div'); el.className='card';
+  el.innerHTML = `<div class="pic" tabindex="0" aria-label="Hold to see original"><canvas class="a"></canvas><canvas class="b"></canvas><span class="tag">After</span></div>
+   <div class="meta"><div class="name"></div><div class="st">Working…</div>
+   <label class="st">Background sensitivity <input type="range" min="1" max="10" step="1" value="${it.sens}"></label>
+   <div class="row"><button class="ghost one">Download</button><button class="ghost rm">Remove</button></div></div>`;
+  el.querySelector('.name').textContent = it.name;
+  const pic = el.querySelector('.pic'), tag = el.querySelector('.tag');
+  const on = () => { pic.classList.add('hold'); tag.textContent='Original'; }, off = () => { pic.classList.remove('hold'); tag.textContent='After'; };
+  pic.addEventListener('pointerdown', on); ['pointerup','pointerleave','pointercancel'].forEach(t => pic.addEventListener(t, off));
+  pic.addEventListener('keydown', e => { if(e.key===' '){ e.preventDefault(); on(); } });
+  pic.addEventListener('keyup', e => { if(e.key===' ') off(); });
+  el.querySelector('input[type=range]').addEventListener('change', e => { it.sens=+e.target.value; run(it); });
+  el.querySelector('.one').addEventListener('click', () => saveOne(it));
+  el.querySelector('.rm').addEventListener('click', () => { items.splice(items.indexOf(it),1); el.remove(); refresh(); });
+  it.el = el; $('#grid').appendChild(el);
+  thumb(el.querySelector('.b'), it.src, it.w, it.h);
+}
+let queue = Promise.resolve();
+function run(it){
+  it.busy = true; it.el.querySelector('.st').textContent = 'Working…'; refresh();
+  queue = queue.then(async () => {
+    try { await tick(); await processImg(it); thumb(it.el.querySelector('.a'), it.out, it.w, it.h);
+      it.el.querySelector('.st').textContent = `${it.w} × ${it.h} · ${Math.round(it.bgShare*100)}% backdrop`;
+    } catch(err){ it.el.querySelector('.st').textContent = 'Could not process this photo.'; }
+    it.busy = false; refresh();
+  });
+}
+function reprocessAll(){ items.forEach(run); }
+async function add(files){
+  for(const f of files){
+    if(!/^image\//.test(f.type)) continue;
+    const bmp = await createImageBitmap(f);
+    const c = document.createElement('canvas'); c.width=bmp.width; c.height=bmp.height;
+    const ctx = c.getContext('2d'); ctx.drawImage(bmp,0,0);
+    const it = { name: f.name, w: c.width, h: c.height, src: ctx.getImageData(0,0,c.width,c.height).data, sens: 5 };
+    items.push(it); card(it); run(it);
+  }
+  refresh();
+}
+
+/* ---------- saving ---------- */
+function outName(it){ const base = it.name.replace(/\.[^.]+$/,''); return `${base} - beige.${$('#fmt').value}`; }
+function encode(it){
+  const c = document.createElement('canvas'); c.width=it.w; c.height=it.h;
+  c.getContext('2d').putImageData(new ImageData(it.out,it.w,it.h),0,0);
+  const png = $('#fmt').value==='png';
+  return new Promise(r => c.toBlob(r, png?'image/png':'image/jpeg', png?undefined:0.95));
+}
+async function saveOne(it){
+  if(!it.out) return;
+  const d = await getDl(); if(!d){ alertLine(NOSAVE); return; }
+  try { await d.save({ filename: outName(it), data: await encode(it) }); } catch(e){ note(e); }
+}
+const NOSAVE = 'Saving isn\u2019t available in this view. Open the page at claude.ai in a browser to download.';
+$('#zip').addEventListener('click', async () => {
+  const done = items.filter(i => i.out && !i.busy); if(!done.length) return;
+  const d = await getDl(); if(!d){ alertLine(NOSAVE); return; }
+  const b = $('#zip'); b.disabled = true; b.textContent = 'Packing…';
+  try {
+    const zip = new JSZip(); const used = new Set();
+    for(const it of done){ let n = outName(it), k=2; while(used.has(n)) n = n.replace(/(\.\w+)$/, ` (${k++})$1`); used.add(n); zip.file(n, await encode(it)); }
+    const blob = await zip.generateAsync({ type:'blob' });
+    await d.save({ filename: `beige flat lays (${done.length}).zip`, data: blob });
+  } catch(e){ note(e); }
+  b.textContent = 'Download all'; refresh();
+});
+function note(e){ if(e && e.code === 'declined') return; alertLine(e && e.code === 'host_unavailable' ? 'This app can’t save files here. Open the page in a browser on a computer.' : 'The file could not be saved. Try again.'); }
+function alertLine(t){ $('#empty').textContent = t; $('#empty').style.display='block'; setTimeout(refresh, 5000); }
+
+function refresh(){
+  const any = items.length>0, busy = items.some(i=>i.busy);
+  $('#empty').style.display = any ? 'none' : 'block'; if(!any) $('#empty').textContent = 'No photos yet.';
+  $('#clear').disabled = !any;
+  $('#zip').disabled = !any || busy;
+  items.forEach(it => { const b = it.el && it.el.querySelector('.one'); if(b) b.disabled = !it.out || it.busy; });
+}
+refresh();
+}
+</script>
+</body>
+</html>
