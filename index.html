@@ -267,7 +267,7 @@ function bgStats(src,w,h){
  const col=r.length?[med(r),med(g),med(bb)]:[med(R.slice()),med(G.slice()),med(B.slice())],br=(col[0]+col[1]+col[2])/3||1;
  let ok=0;for(let i=0;i<n;i++){const k=(R[i]+G[i]+B[i])/3/br;const d=Math.abs((R[i]-G[i])-(col[0]-col[1])*k)+Math.abs((G[i]-B[i])-(col[1]-col[2])*k);if(d<16&&k>0.6&&k<1.4)ok++;}
  const frac=best.f/n,chroma=Math.max(...col)-Math.min(...col),sides=side.filter((v,j)=>sideN[j]&&v/sideN[j]>=0.25).length;
- const plain=ok/n>=0.9||(frac>=0.3&&chroma<=8&&br>=150&&sides>=3);
+ const plain=ok/n>=0.9||(frac>=0.3&&chroma<=8&&br>=150&&sides>=2);
  return{col,br,uniform:ok/n,plain};}
 function upMask(m,S,w,h){const a=new Float32Array(w*h),sx=S/w,sy=S/h;
  for(let y=0;y<h;y++){const fy=Math.min(S-1,Math.max(0,(y+0.5)*sy-0.5)),y0=Math.floor(fy),y1=Math.min(S-1,y0+1),ty=fy-y0;
