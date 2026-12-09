@@ -347,10 +347,11 @@ function inline(m){ if(!fallback) fallback = new Function(CORE + ';return proces
 
 /* ---------- AI cutout ---------- */
 const ORT_URL = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/';
+const ISNET = 'https://huggingface.co/imgly/isnet-general-onnx/resolve/main/onnx/model_fp16.onnx';
 const MODELS = {
-  big16: { url:'https://huggingface.co/onnx-community/BiRefNet_lite-ONNX/resolve/main/onnx/model_fp16.onnx', S:1024, ep:'webgpu', sig:true },
-  big32: { url:'https://huggingface.co/onnx-community/BiRefNet_lite-ONNX/resolve/main/onnx/model.onnx', S:1024, ep:'webgpu', sig:true },
-  small: { url:'https://huggingface.co/BritishWerewolf/U-2-Netp/resolve/main/onnx/model.onnx', S:320, ep:'wasm', sig:false }
+  gpu:   { url:ISNET, S:1024, ep:'webgpu', mean:[0.5,0.5,0.5], std:[1,1,1], ms:45000 },
+  cpu:   { url:ISNET, S:1024, ep:'wasm',   mean:[0.5,0.5,0.5], std:[1,1,1], ms:120000 },
+  small: { url:'https://huggingface.co/BritishWerewolf/U-2-Netp/resolve/main/onnx/model.onnx', S:320, ep:'wasm', mean:[0.485,0.456,0.406], std:[0.229,0.224,0.225], ms:90000 }
 };
 const AI = { w:null, kind:null, loading:null, broken:new Set(), told:false, seq:0 };
 const AI_WORKER = `importScripts('${ORT_URL}ort.all.min.js'); ort.env.wasm.wasmPaths = '${ORT_URL}'; let sess = null;
@@ -379,8 +380,8 @@ async function fetchModel(key){
 }
 async function plan(){
   const p = [];
-  if(navigator.gpu){ try { const a = await navigator.gpu.requestAdapter(); if(a && a.limits.maxStorageBuffersPerShaderStage >= 10 && a.limits.maxBufferSize >= 268435456){ if(a.features.has('shader-f16')) p.push('big16'); p.push('big32'); } } catch(e){} }
-  p.push('small'); return p.filter(k => !AI.broken.has(k));
+  if(navigator.gpu){ try { const a = await navigator.gpu.requestAdapter(); if(a && a.limits.maxStorageBuffersPerShaderStage >= 8) p.push('gpu'); } catch(e){} }
+  p.push('cpu', 'small'); return p.filter(k => !AI.broken.has(k));
 }
 async function getSession(){
   if(AI.w) return;
@@ -402,15 +403,15 @@ async function runMask(it){
     const full = document.createElement('canvas'); full.width = it.w; full.height = it.h;
     full.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(it.src.buffer.slice(0)), it.w, it.h), 0, 0);
     const c = document.createElement('canvas'); c.width = S; c.height = S; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(full, 0, 0, S, S);
-    const d = x.getImageData(0, 0, S, S).data, px = new Float32Array(3*S*S), mean = [0.485,0.456,0.406], std = [0.229,0.224,0.225];
+    const d = x.getImageData(0, 0, S, S).data, px = new Float32Array(3*S*S), mean = M.mean, std = M.std;
     for(let i=0;i<S*S;i++) for(let k=0;k<3;k++) px[k*S*S+i] = (d[i*4+k]/255 - mean[k]) / std[k];
     try {
-      const o = (await aiCall({ type:'run', px, S }, [px.buffer], kind === 'small' ? 90000 : 45000)).out, m = new Uint8Array(S*S);
+      const o = (await aiCall({ type:'run', px, S }, [px.buffer], M.ms)).out, m = new Uint8Array(S*S);
       let mn = Infinity, mx = -Infinity; for(let i=0;i<S*S;i++){ const v = o[i]; if(v<mn) mn=v; if(v>mx) mx=v; }
       if(!isFinite(mn) || !isFinite(mx) || mx - mn < 1e-3) throw new Error('bad-output');
-      const sig = M.sig || mn < -0.01 || mx > 1.01;
+      const sig = mn < -0.01 || mx > 1.01;
       for(let i=0;i<S*S;i++){ const v = o[i]; m[i] = Math.round(255 * (sig ? 1/(1+Math.exp(-v)) : v)); }
-      if(kind === 'small' && !AI.told){ AI.told = true; toast('This device can’t run the full AI model, so a lighter one is used. Edges may be rougher.'); }
+      if(kind === 'small' && !AI.told){ AI.told = true; toast('The full AI model couldn’t run on this device, so a lighter one is used. Edges may be rougher.'); }
       return { mask:m, S, kind };
     } catch(e){ console.warn('ai-run', kind, e && e.message); AI.broken.add(kind); aiDrop(); }
   }
