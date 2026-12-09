@@ -161,8 +161,11 @@ main{padding:26px 0;min-height:60vh;position:relative}
   </section>
 
   <section class="sec">
-   <label class="switch"><span>Shadows</span><input type="checkbox" id="shade" checked></label>
-   <p class="hint">Plain backdrops keep their studio light and shadow. AI cutouts get a soft shadow underneath. Off: one flat colour.</p>
+   <div class="lab"><span>Shadows</span></div>
+   <div class="seg seg4" role="radiogroup" aria-label="Shadows" id="shade">
+    <button role="radio" data-v="0">Off</button><button role="radio" data-v="0.5">Light</button><button role="radio" data-v="1">Natural</button><button role="radio" data-v="1.7">Deep</button>
+   </div>
+   <p class="hint">How much shadow falls on the new backdrop. Natural keeps the studio light as shot; AI cutouts get a soft shadow underneath. Off: one flat colour.</p>
   </section>
 
   <section class="sec">
@@ -294,7 +297,7 @@ function processImage(o){
  vals.sort((a,b)=>a-b);const ref=vals.length?vals[Math.floor(vals.length*0.6)]:230;
  let sh=null;
  if(mask&&shade){const s=new Float32Array(n);const off=Math.round(h*0.012);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const yy=y-off;s[y*w+x]=yy>=0?alpha[yy*w+x]:0;}
-  const r=Math.max(4,Math.round(Math.max(w,h)*0.012));sh=boxSum(boxSum(s,w,h,r),w,h,r);const k=1/((2*r+1)**4);for(let i=0;i<n;i++)sh[i]=1-0.16*Math.min(1,sh[i]*k);}
+  const r=Math.max(4,Math.round(Math.max(w,h)*0.012));sh=boxSum(boxSum(s,w,h,r),w,h,r);const k=1/((2*r+1)**4);for(let i=0;i<n;i++)sh[i]=1-0.16*shade*Math.min(1,sh[i]*k);}
  const BR=col[0],BG=col[1],BB=col[2];
  const T=tex==='none'?null:texture(w,h,tex,str,1);
  const out=new Uint8ClampedArray(src.length);let bgCount=0;
@@ -302,7 +305,7 @@ function processImage(o){
   if(core[i]){out[p]=src[p];out[p+1]=src[p+1];out[p+2]=src[p+2];continue;}
   const t=T?T[i]:0;
   const s0=mask?(sh?sh[i]:1):(shade?null:1);
-  if(pure[i]&&!alpha){bgCount++;const s=s0===null?(src[p]+src[p+1]+src[p+2])/3/ref:s0;
+  if(pure[i]&&!alpha){bgCount++;const s=s0===null?1+((src[p]+src[p+1]+src[p+2])/3/ref-1)*shade:s0;
    out[p]=BR*s+t;out[p+1]=BG*s+t*0.97;out[p+2]=BB*s+t*0.9;continue;}
   if(alpha&&alpha[i]<=0.005){bgCount++;const s=s0;out[p]=BR*s+t;out[p+1]=BG*s+t*0.97;out[p+2]=BB*s+t*0.9;continue;}
   const cp=cP[i],cc=cC[i];
@@ -312,7 +315,7 @@ function processImage(o){
   else{let g0,g1,g2;if(cc>0.5){g0=ch[0][1][i]/cc;g1=ch[1][1][i]/cc;g2=ch[2][1][i]/cc;}else{g0=src[p];g1=src[p+1];g2=src[p+2];}
    const d0=g0-b0,d1=g1-b1,d2=g2-b2,den=d0*d0+d1*d1+d2*d2+1e-6;
    a=((src[p]-b0)*d0+(src[p+1]-b1)*d1+(src[p+2]-b2)*d2)/den;a=a<0?0:a>1?1:a;if(bg[i])a=Math.min(a,0.95);}
-  const s=s0===null?(b0+b1+b2)/3/ref:s0;
+  const s=s0===null?1+((b0+b1+b2)/3/ref-1)*shade:s0;
   if(alpha&&a<0.5)bgCount++;
   out[p]=src[p]+(1-a)*(BR*s+t-b0);out[p+1]=src[p+1]+(1-a)*(BG*s+t*0.97-b1);out[p+2]=src[p+2]+(1-a)*(BB*s+t*0.9-b2);}
  return{out,bgShare:bgCount/n};}
@@ -326,7 +329,7 @@ const CORE = document.getElementById('core').textContent;
 const core = new Function(CORE + ';return {texture,bgStats};')();
 const items = [];
 let seq = 0;
-const S = { col:[234,230,221], hex:'#EAE6DD', tex:'none', str:1, shade:true, fmt:'jpg', v:0 };
+const S = { col:[234,230,221], hex:'#EAE6DD', tex:'none', str:1, shade:1, fmt:'jpg', v:0 };
 const TEX = [['none','None'],['paper','Paper'],['linen','Linen'],['canvas','Canvas'],['plaster','Plaster']];
 
 /* ---------- worker ---------- */
@@ -476,7 +479,7 @@ function radio(group, val, on){
 }
 radio('#str', () => S.str, v => { S.str = +v; if(S.tex !== 'none') settingsChanged(); });
 radio('#fmt', () => S.fmt, v => { S.fmt = v; $('#fmtHint').textContent = v === 'jpg' ? 'JPG at 95%: small files for email and web.' : 'PNG: larger files, garment kept exact to the pixel.'; });
-$('#shade').addEventListener('change', e => { S.shade = e.target.checked; settingsChanged(); });
+radio('#shade', () => S.shade, v => { S.shade = +v; settingsChanged(); });
 
 const tiles = $('#tiles');
 TEX.forEach(([v,l]) => {
